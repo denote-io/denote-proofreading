@@ -165,8 +165,8 @@ Some findings stay for you to judge:
 - in a note that is mostly French, a space before `!`, `?`, `:`, or `;`
 - a double with formatting in between, or one that would leave a line empty
 
-A doubled word you wrote for emphasis is removed too. Undo in the editor or
-restore the word when you want it back.
+A doubled word you wrote for emphasis is removed too. Read the note after the
+fix and put the word back when you want it.
 
 Save the note before you run the command. The plugin never overwrites a newer
 version of the note, and it has no undo of its own.
