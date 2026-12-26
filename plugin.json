@@ -3,7 +3,7 @@
   "id": "denote.proofreading",
   "name": "Proofreading",
   "version": "0.1.0",
-  "description": "Grammar and style checks for Markdown notes.",
+  "description": "Style and grammar checks for notes: local English rules and an optional LanguageTool check.",
   "publisher": {
     "name": "Denote",
     "url": "https://github.com/denote-io/denote-proofreading"
@@ -17,7 +17,77 @@
     "minimumDenoteVersion": "1.1.14",
     "maximumDenoteVersion": "2.0.0"
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "capability": "commands"
+    },
+    {
+      "capability": "sidebar"
+    },
+    {
+      "capability": "status"
+    },
+    {
+      "capability": "note-events"
+    },
+    {
+      "capability": "workspace-write"
+    },
+    {
+      "capability": "editor-decoration"
+    },
+    {
+      "capability": "network",
+      "hosts": [
+        "api.languagetool.org",
+        "api.languagetoolplus.com",
+        "*.ts.net"
+      ]
+    }
+  ],
   "entrypoint": "dist/index.js",
-  "documentation": "guide.md"
+  "documentation": "guide.md",
+  "settings": {
+    "version": 1,
+    "properties": {
+      "maxSentenceWords": {
+        "type": "number",
+        "title": "Longest sentence",
+        "description": "A sentence with more words than this is reported as long.",
+        "default": 30,
+        "minimum": 10,
+        "maximum": 80
+      },
+      "checkPassive": {
+        "type": "boolean",
+        "title": "Report passive voice",
+        "description": "Reports a form of \"to be\" followed by a past participle, such as \"was written\".",
+        "default": true
+      },
+      "checkWeasel": {
+        "type": "boolean",
+        "title": "Report weasel and filler words",
+        "description": "Reports vague or empty words such as \"very\", \"basically\", and \"of course\".",
+        "default": true
+      },
+      "languageToolEnabled": {
+        "type": "boolean",
+        "title": "Check with LanguageTool",
+        "description": "Allows the LanguageTool command, which sends the prose of the current note to the server below. Off by default.",
+        "default": false
+      },
+      "languageToolServer": {
+        "type": "string",
+        "title": "LanguageTool server",
+        "description": "api.languagetool.org, api.languagetoolplus.com, or your own server at a Tailscale name that ends in .ts.net.",
+        "default": "api.languagetool.org"
+      },
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "description": "Language for LanguageTool: auto, or a code such as en-US or de-DE. The local rules are always for English.",
+        "default": "auto"
+      }
+    }
+  }
 }
