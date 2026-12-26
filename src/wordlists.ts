@@ -70,17 +70,30 @@ export const ALLOWED_REPEATS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Function words that nobody doubles on purpose. The fix removes a repeat of
- * these only: other doubles can be deliberate, such as "very very", or correct,
- * such as "what it is is".
+ * Words whose repeat is often correct, such as "what it is is", "gave her her
+ * book", or "log in in". The report shows them, and the fix leaves them.
  */
-export const FIXABLE_REPEATS: ReadonlySet<string> = new Set([
-  "the", "a", "an", "of", "to", "and", "or", "for", "with", "at", "by",
-  "from", "as", "be", "are", "were", "am", "been", "this", "these", "those",
-  "it", "its", "we", "they", "she", "i", "if", "but", "which", "their",
-  "your", "our", "his", "has", "have", "would", "should", "could", "must",
-  "than", "into", "about", "also", "when", "where", "who", "how", "because",
-  "while", "does", "did",
+export const JUDGED_REPEATS: ReadonlySet<string> = new Set([
+  "is", "do", "in", "on", "her", "you",
+]);
+
+/**
+ * Common French words that are no English words. French sets a space before
+ * ! ? : and ;, so the fix command keeps those spaces in a French note.
+ */
+export const FRENCH_WORDS: ReadonlySet<string> = new Set([
+  "le", "les", "des", "du", "une", "est", "sont", "et", "ou", "mais", "que",
+  "qui", "quoi", "dans", "pour", "avec", "sur", "pas", "je", "tu", "il",
+  "elle", "nous", "vous", "ils", "elles", "ce", "cette", "ces", "mon", "ton",
+  "notre", "votre", "leur", "au", "aux", "bonjour", "merci", "voici", "oui",
+  "non", "comment", "pourquoi",
+]);
+
+/** Common English words that are no French words. */
+export const ENGLISH_WORDS: ReadonlySet<string> = new Set([
+  "the", "and", "of", "to", "is", "are", "was", "were", "it", "that", "this",
+  "with", "for", "from", "you", "we", "they", "he", "she", "not", "but",
+  "have", "has", "in", "at", "be", "will", "can", "do", "what", "how",
 ]);
 
 /** Abbreviations whose period never ends a sentence, without that period. */

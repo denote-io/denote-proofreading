@@ -9,8 +9,8 @@ export interface FixResult {
 }
 
 /**
- * Applies the mechanical corrections: repeated words on one line, double
- * spaces, spaces before punctuation, and missing spaces after it. Every other
+ * Applies the mechanical corrections: repeated words, double spaces, spaces
+ * before punctuation, and missing spaces after it. Every other
  * character of the note stays as it is.
  */
 export function fixNote(source: string): FixResult {

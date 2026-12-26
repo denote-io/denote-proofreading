@@ -51,22 +51,22 @@ describe("repeated word", () => {
     expect(excerpts("The the cat and THE THE sign.", "repeated-word")).toEqual(["The the", "THE THE"]);
   });
 
-  it("reports a doubled content word without a fix, because it can be deliberate", () => {
+  it("reports a double that can be correct without a fix", () => {
     const findings = found("It is very very good, what it is is fine, and of of course.", "repeated-word");
     expect(findings.map((finding) => [finding.excerpt, finding.fix !== undefined])).toEqual([
-      ["very very", false],
+      ["very very", true],
       ["is is", false],
       ["of of", true],
     ]);
   });
 
-  it("reports a repeat across a line break or emphasis without a fix", () => {
+  it("reports a repeat across a line break or emphasis without a highlight", () => {
     const findings = [
       ...found("The line ends with the\nthe same word.", "repeated-word"),
       ...found("Here the **the** word repeats.", "repeated-word"),
     ];
     expect(findings.map((finding) => finding.excerpt)).toEqual(["the the", "the the"]);
-    expect(findings.every((finding) => finding.fix === undefined)).toBe(true);
+    expect(findings.map((finding) => finding.fix !== undefined)).toEqual([true, false]);
     expect(findings.every((finding) => finding.highlight === undefined)).toBe(true);
   });
 });
@@ -99,13 +99,19 @@ describe("spacing", () => {
     ]);
   });
 
-  it("reports a space before other marks without a fix, because French sets one there", () => {
+  it("reports a space before other marks, with a fix unless the note is French", () => {
     const findings = found("Is it true ? Yes ! Note : this ; that.", "space-before-punctuation");
-    expect(findings.map((finding) => [finding.excerpt, finding.fix])).toEqual([
-      ["true ?", undefined],
-      ["Yes !", undefined],
-      ["Note :", undefined],
-      ["this ;", undefined],
+    expect(findings.map((finding) => [finding.excerpt, finding.fix !== undefined])).toEqual([
+      ["true ?", true],
+      ["Yes !", true],
+      ["Note :", true],
+      ["this ;", true],
+    ]);
+    const french = found("Est-ce que vous venez ? Oui ! Merci .", "space-before-punctuation");
+    expect(french.map((finding) => [finding.excerpt, finding.fix !== undefined])).toEqual([
+      ["venez ?", false],
+      ["Oui !", false],
+      ["Merci .", true],
     ]);
   });
 
@@ -115,7 +121,7 @@ describe("spacing", () => {
     ).toEqual([]);
   });
 
-  it("reports a missing space after punctuation, without a fix", () => {
+  it("reports a missing space after punctuation, with a fix", () => {
     const findings = found("It ended.Then we left,and went home;then slept!Really?Yes.", "missing-space");
     expect(findings.map((finding) => [finding.excerpt, finding.suggestion])).toEqual([
       ["ended.Then", 'Add a space after ".".'],
@@ -123,7 +129,8 @@ describe("spacing", () => {
       ["home;then", 'Add a space after ";".'],
     ]);
     expect(findings[0].highlight).toBe(" ended.Then ");
-    expect(findings.every((finding) => finding.fix === undefined)).toBe(true);
+    expect(findings[0].fix).toEqual({ start: 9, end: 9, replacement: " " });
+    expect(findings.every((finding) => finding.fix !== undefined)).toBe(true);
   });
 
   it("accepts numbers, addresses, file names, abbreviations, and value lists", () => {

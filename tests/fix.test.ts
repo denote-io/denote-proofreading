@@ -15,14 +15,41 @@ describe("fixNote", () => {
     });
   });
 
-  it("only removes characters, and leaves what needs judgment", () => {
+  it("fixes every spacing and repeated word finding", () => {
+    const source = "It is very very good,then done.Next one ! Is it ? Yes : it is ; really.\n";
+    expect(fixNote(source)).toEqual({
+      content: "It is very good, then done. Next one! Is it? Yes: it is; really.\n",
+      total: 7,
+      byRule: [
+        { title: "Repeated word", count: 1 },
+        { title: "Space before punctuation", count: 4 },
+        { title: "Missing space after punctuation", count: 2 },
+      ],
+    });
+  });
+
+  it("leaves repeats that can be correct, names, and code names", () => {
     const source = [
-      "It is very very good, and what it is is fine.",
-      "They flew to Bora Bora. Call fmt.Println here,then stop.",
-      "A key:value pair. Bonjour ! Comment ? Voici : oui ; non.",
+      "What it is is fine, and he gave her her book.",
+      "They flew to Bora Bora. Call fmt.Println or use asp.Net here.",
+      "A key:value pair at 10:30, e.g. in file.txt or 3.14.",
       "",
     ].join("\n");
     expect(fixNote(source)).toEqual({ content: source, total: 0, byRule: [] });
+  });
+
+  it("keeps the spaces that French sets before a mark", () => {
+    const source = "Bonjour ! Comment allez-vous ? Voici : oui ; non.\n";
+    expect(fixNote(source)).toEqual({ content: source, total: 0, byRule: [] });
+  });
+
+  it("keeps the line break of a repeat, and never empties a line", () => {
+    expect(fixNote("It ends with the\nthe same word.\n").content).toBe("It ends with the\nsame word.\n");
+    const kept = "It ends with the\nthe\nsame word, and the\nthe # sign.\n";
+    expect(fixNote(kept)).toEqual({ content: kept, total: 0, byRule: [] });
+    expect(fixNote("> It ends with the\n> the same word.\n").content).toBe(
+      "> It ends with the\n> same word.\n",
+    );
   });
 
   it("changes nothing in frontmatter, code, tables, link targets, and math", () => {
@@ -48,12 +75,12 @@ describe("fixNote", () => {
     expect(result.total).toBe(1);
   });
 
-  it("keeps a repeat across lines or emphasis, hard breaks, and Windows line ends", () => {
+  it("keeps a repeat across emphasis, hard breaks, and Windows line ends", () => {
     const source = "The line ends with the\r\nthe same word.  \r\nHere the **the** word  repeats.\r\n";
     expect(fixNote(source)).toEqual({
-      content: "The line ends with the\r\nthe same word.  \r\nHere the **the** word repeats.\r\n",
-      total: 1,
-      byRule: [{ title: "Double space", count: 1 }],
+      content: "The line ends with the\r\nsame word.  \r\nHere the **the** word repeats.\r\n",
+      total: 2,
+      byRule: [{ title: "Repeated word", count: 1 }, { title: "Double space", count: 1 }],
     });
   });
 
