@@ -2,7 +2,7 @@
   "name": "@denote/plugin-proofreading",
   "version": "0.1.0",
   "private": true,
-  "description": "Grammar and style checks for Markdown notes.",
+  "description": "Style and grammar checks for notes: local English rules and an optional LanguageTool check.",
   "license": "MIT",
   "repository": {
     "type": "git",
