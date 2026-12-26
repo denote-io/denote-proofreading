@@ -12,8 +12,10 @@ import { adjacent, sentencesOf, wordsOf, type Sentence, type Word } from "./text
 import {
   ALLOWED_REPEATS,
   BE_FORMS,
-  FIXABLE_REPEATS,
+  ENGLISH_WORDS,
+  FRENCH_WORDS,
   IRREGULAR_PARTICIPLES,
+  JUDGED_REPEATS,
   NOT_ADVERBS,
   NOT_PARTICIPLES,
   PASSIVE_FILLERS,
@@ -59,6 +61,9 @@ const NAME = /^\p{Lu}\p{Ll}+$/u;
 const TERMINATED = /[.!?]["'\u201D\u2019)\]]*\s*$/;
 const OPENING = "[(\"'\\u201C\\u2018[]*";
 const TRAILING = "[)\\]\"'\\u201D\\u2019.,;:!?]*";
+// "fmt.Println" and "asp.Net" have the shape of two joined sentences: the first
+// part has no vowel, or the second is a known suffix.
+const CODE_NAME = new RegExp(`^${OPENING}(?:[^aeiouy.]+\\.|\\p{Ll}+\\.(?:Net|Js|Io|Ai)(?!\\p{L}))`, "u");
 const CLAUSE_LEFT = new RegExp(`^${OPENING}[\\p{L}'\\u2019]{2,}$`, "u");
 const CLAUSE_RIGHT = new RegExp(`^[\\p{L}'\\u2019]{2,}${TRAILING}$`, "u");
 const SENTENCE_LEFT = new RegExp(`^${OPENING}\\p{Ll}{2,}$`, "u");
@@ -71,6 +76,7 @@ interface Scope {
   words: Word[];
   sentences: Sentence[];
   previous: Block | null;
+  french: boolean;
 }
 
 interface Extra {
@@ -149,6 +155,26 @@ function tokenSpan(text: string, start: number, end: number): [number, number] {
   return [from, to];
 }
 
+/**
+ * Removes the second word. Across a line break the break stays, and the word
+ * goes only when another word follows it, so no line ends up empty or starts
+ * with a character that Markdown reads as syntax.
+ */
+function repeatFix(scope: Scope, first: Word, second: Word): Fix | undefined {
+  if (JUDGED_REPEATS.has(first.lower)) {
+    return undefined;
+  }
+  const { text } = scope.block;
+  let range: [number, number] | null;
+  if (text.slice(first.end, second.start).includes("\n")) {
+    const gap = /^[ \t]+(?=\p{L})/u.exec(text.slice(second.end));
+    range = gap ? noteRange(scope, second.start, second.end + gap[0].length) : null;
+  } else {
+    range = noteRange(scope, first.end, second.end);
+  }
+  return range ? { start: range[0], end: range[1], replacement: "" } : undefined;
+}
+
 function repeatedWords(scope: Scope): Finding[] {
   const { block, words } = scope;
   const found: Finding[] = [];
@@ -165,14 +191,9 @@ function repeatedWords(scope: Scope): Finding[] {
     ) {
       continue;
     }
-    // Only a function word on one line is removed. Everything else is left to the writer.
-    const range =
-      FIXABLE_REPEATS.has(first.lower) && !block.text.slice(first.end, second.start).includes("\n")
-        ? noteRange(scope, first.end, second.end)
-        : null;
     found.push(
       flag(scope, "repeated-word", first.start, second.end, `Remove the second "${second.text}".`, {
-        fix: range ? { start: range[0], end: range[1], replacement: "" } : undefined,
+        fix: repeatFix(scope, first, second),
       }),
     );
   }
@@ -227,9 +248,8 @@ function spacesBeforePunctuation(scope: Scope): Finding[] {
       const [from] = tokenSpan(text, match.index, match.index);
       found.push(
         flag(scope, "space-before-punctuation", from, markAt + 1, `Remove the space before "${mark}".`, {
-          // French sets a space before the other marks, so only these two are safe to fix.
           fix:
-            mark === "," || mark === "."
+            mark === "," || mark === "." || !scope.french
               ? { start: range[0], end: range[1] - 1, replacement: "" }
               : undefined,
         }),
@@ -242,8 +262,7 @@ function spacesBeforePunctuation(scope: Scope): Finding[] {
 /**
  * Two words joined by a mark, such as "end.Next" or "left,and". Numbers,
  * abbreviations, file names, and lists of values do not have that shape. A
- * colon is left out, because "key:value" is common in notes. There is no fix:
- * a name such as "fmt.Println" has the same shape.
+ * colon is left out, because "key:value" is common in notes.
  */
 function missingSpaces(scope: Scope): Finding[] {
   const { text } = scope.block;
@@ -259,8 +278,17 @@ function missingSpaces(scope: Scope): Finding[] {
     ) {
       continue;
     }
-    if (noteRange(scope, from, to)) {
-      found.push(flag(scope, "missing-space", from, to, `Add a space after "${mark}".`));
+    const range = noteRange(scope, from, to);
+    if (range) {
+      const insertAt = range[0] + at + 1 - from;
+      found.push(
+        flag(scope, "missing-space", from, to, `Add a space after "${mark}".`, {
+          fix:
+            mark === "." && CODE_NAME.test(text.slice(from, to))
+              ? undefined
+              : { start: insertAt, end: insertAt, replacement: " " },
+        }),
+      );
     }
   }
   return found;
@@ -453,11 +481,18 @@ function adverbDensity(scope: Scope): Finding[] {
 
 const MECHANICAL = [repeatedWords, doubleSpaces, spacesBeforePunctuation, missingSpaces];
 
+function looksFrench(words: readonly Word[]): boolean {
+  const count = (list: ReadonlySet<string>) => words.filter((word) => list.has(word.lower)).length;
+  return count(FRENCH_WORDS) > count(ENGLISH_WORDS);
+}
+
 function scopesOf(source: string): Scope[] {
   const lineOf = lineCounter(source);
   const blocks = readBlocks(source);
+  const wordsByBlock = blocks.map((block) => wordsOf(block.text));
+  const french = looksFrench(wordsByBlock.flat());
   return blocks.map((block, index) => {
-    const words = wordsOf(block.text);
+    const words = wordsByBlock[index];
     return {
       source,
       lineOf,
@@ -465,6 +500,7 @@ function scopesOf(source: string): Scope[] {
       words,
       sentences: sentencesOf(block.text, words),
       previous: index === 0 ? null : blocks[index - 1],
+      french,
     };
   });
 }

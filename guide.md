@@ -145,21 +145,28 @@ until you run **Proofreading: clear highlights**. That command keeps the report.
 ### Fix spacing and repeated words
 
 Run **Proofreading: fix spacing and repeated words in the current note**. It
-rewrites the saved note and only ever removes characters:
+rewrites the saved note and corrects what the four mechanical rules report:
 
-- the second of a doubled function word on one line, such as "the the" or
-  "of of"
+- the second of a doubled word, such as "the the" or "very very", also across a
+  line break
 - extra spaces between two words
-- a space before a comma or a full stop
+- a space before a punctuation mark
+- a missing space after a comma, a semicolon, or the end of a sentence
 
 Everything else stays as it is, including code, tables, frontmatter, and line
 endings. The view reports how many places were fixed, and a report tells you
 beforehand how many of its findings the fix command can correct.
 
-The command leaves every finding that needs your judgment. "very very" can be
-deliberate and "what it is is" is correct. A missing space cannot be told from
-a name such as `fmt.Println`. French sets a space before a question mark, an
-exclamation mark, a colon, and a semicolon.
+Some findings stay for you to judge:
+
+- a double that is often correct, such as "what it is is" or "gave her her book"
+- a name that reads like two joined sentences, such as `fmt.Println` or
+  `asp.Net`. Other names of that shape do get a space, so put them in backticks
+- in a note that is mostly French, a space before `!`, `?`, `:`, or `;`
+- a double with formatting in between, or one that would leave a line empty
+
+A doubled word you wrote for emphasis is removed too. Undo in the editor or
+restore the word when you want it back.
 
 Save the note before you run the command. The plugin never overwrites a newer
 version of the note, and it has no undo of its own.
@@ -230,8 +237,8 @@ that server.
   clear highlights** to remove them.
 - **A finding has no underline.** A check underlines at most 40 phrases, and
   none that span Markdown formatting or a line break.
-- **The fix command left findings.** It only removes a doubled function word,
-  extra spaces between words, and a space before a comma or a full stop.
+- **The fix command left findings.** It keeps the few cases listed under
+  Fix spacing and repeated words, and it never touches the style rules.
 - **"could not be saved, so nothing changed".** The note changed on disk while
   the command ran. Save the note or open it again, then run the command again.
 - **"LanguageTool is off".** Turn on **Check with LanguageTool** in the plugin

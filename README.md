@@ -61,7 +61,7 @@ rest is pure and tested on its own:
 - `src/statistics.ts` counts words and sentences and computes the Flesch
   reading ease.
 - `src/findings.ts` defines a finding and picks the editor decorations.
-- `src/fix.ts` applies the corrections that only remove characters.
+- `src/fix.ts` applies the corrections of the four mechanical rules.
 - `src/languageTool.ts` checks the server setting, prepares the text to send,
   and maps the reply to findings.
 - `src/report.ts` renders the report as plain text.
@@ -75,9 +75,9 @@ The limits of plugin API 1 shape the design:
   saved note, and a `changed` event for that note marks the report as outdated.
 - **A fix or a highlight needs plain note text.** A finding carries one only
   when the flagged prose is the same characters in the note, with no Markdown
-  syntax inside. So the fix command cannot touch syntax, and it never adds
-  characters. A missing space has no fix, because `fmt.Println` has the same
-  shape as "end.Next".
+  syntax inside. So the fix command cannot touch syntax. A joined pair such as
+  "end.Next" gets its space unless it looks like a code name (`fmt.Println`),
+  and a French note keeps its spaces before `!`, `?`, `:`, and `;`.
 - **Decorations are literal patterns.** Denote matches a pattern in every open
   editor, also inside longer words and inside code, and it stops a plugin that
   registers a pattern over 256 characters. The plugin therefore adds one
