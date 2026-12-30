@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "denote.proofreading",
   "name": "Proofreading",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Style and grammar checks for notes: local English rules and an optional LanguageTool check.",
   "publisher": {
     "name": "Denote",
